@@ -66,6 +66,85 @@ class DashboardController extends Controller
             ],
         };
 
-        return response()->json(['cards' => $cards]);
+        return response()->json([
+            'cards' => $cards,
+            'attention' => $this->attention($u),
+            'chart' => $this->chart($u),
+        ]);
+    }
+
+    /** Up to six things this user should act on now, newest first. */
+    private function attention(User $u): array
+    {
+        $items = collect();
+        $item = fn (string $title, string $detail, string $tag, string $link) => compact('title', 'detail', 'tag', 'link');
+        $waited = function ($date) {
+            if (! $date) return '';
+            $d = (int) floor(now()->diffInDays($date, true));
+            return $d === 0 ? 'today' : ($d === 1 ? '1 day ago' : "{$d} days ago");
+        };
+
+        foreach ($this->approvals->pendingFor($u) as $a) {
+            $r = $a->purchaseRequest;
+            $items->push($item("{$r->request_no} from {$r->branch->name}", 'KES ' . number_format((float) $r->total_estimate) . ' · submitted ' . $waited($r->submitted_at), 'Approve', "/requests/{$r->id}"));
+        }
+
+        if ($u->hasRole('Requester')) {
+            PurchaseRequest::where('requester_id', $u->id)->whereIn('status', ['returned', 'draft'])->latest('updated_at')->take(6)->get()
+                ->each(fn ($r) => $items->push($r->status === 'returned'
+                    ? $item("{$r->request_no} was returned to you", 'Make the changes and submit it again', 'Fix', "/requests/{$r->id}")
+                    : $item("{$r->request_no} is still a draft", 'Last changed ' . $waited($r->updated_at), 'Submit', "/requests/{$r->id}")));
+        }
+
+        if ($u->hasRole('Procurement Administrator')) {
+            PurchaseRequest::with('branch')->where('status', 'approved')->oldest('updated_at')->take(6)->get()
+                ->each(fn ($r) => $items->push($item("{$r->request_no} from {$r->branch->name}", 'Approved ' . $waited($r->updated_at) . ' and waiting for an order', 'Order', "/quotations/{$r->id}")));
+        }
+
+        if ($u->hasRole('Procurement Administrator', 'Finance Officer', 'Head Office Manager')) {
+            Invoice::with('purchaseOrder')->where('match_status', 'exception')->latest('id')->take(6)->get()
+                ->each(fn ($i) => $items->push($item("Invoice {$i->invoice_no} does not match", 'Order ' . ($i->purchaseOrder->po_no ?? '') . ' · KES ' . number_format((float) $i->total), 'Resolve', "/invoices/{$i->id}")));
+        }
+
+        if ($u->hasRole('System Administrator')) {
+            User::where('status', 'locked')->take(6)->get()
+                ->each(fn ($x) => $items->push($item("{$x->full_name} is locked out", 'Unlock the account in Team', 'Unlock', '/users')));
+        }
+
+        return $items->take(6)->values()->all();
+    }
+
+    /** Spending over the last six months and the split by branch or vendor, for management roles. */
+    private function chart(User $u): ?array
+    {
+        if (! $u->hasRole('Procurement Administrator', 'Finance Officer', 'Head Office Manager')) {
+            return null;
+        }
+
+        $start = now()->startOfMonth()->subMonths(5);
+        $orders = PurchaseOrder::with(['vendor', 'purchaseRequest.branch'])
+            ->where('status', '!=', 'cancelled')->where('issued_at', '>=', $start)->get();
+
+        $months = [];
+        for ($i = 0; $i < 6; $i++) {
+            $m = $start->copy()->addMonths($i);
+            $months[] = [
+                'label' => $m->format('M'),
+                'total' => round((float) $orders->filter(fn ($o) => $o->issued_at->format('Y-m') === $m->format('Y-m'))->sum('total'), 2),
+            ];
+        }
+
+        $byVendor = $u->hasRole('Procurement Administrator');
+        $thisMonth = $orders->filter(fn ($o) => $o->issued_at->format('Y-m') === now()->format('Y-m'));
+        $split = $thisMonth->groupBy(fn ($o) => $byVendor ? $o->vendor->name : $o->purchaseRequest->branch->name)
+            ->map(fn ($g, $name) => ['name' => $name, 'total' => round((float) $g->sum('total'), 2)])
+            ->sortByDesc('total')->values()->take(6)->all();
+
+        return [
+            'months' => $months,
+            'split_title' => $byVendor ? 'This month by vendor' : 'This month by branch',
+            'split' => $split,
+            'month_total' => round((float) $thisMonth->sum('total'), 2),
+        ];
     }
 }
