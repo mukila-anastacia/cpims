@@ -321,6 +321,21 @@ html .btn.btn-navy, html .btn.btn-navy:hover, html .btn.btn-navy:active, html .b
 .login-card .form-floating > .form-control:focus-visible { border-color: var(--strong); }
 .login-card .form-floating > label, .pw-toggle { color: var(--muted); }
 .login-card .btn:focus-visible { outline: 2px solid var(--strong); }
-.login-foot { color: #e5e7eb; }
+.login-foot { color: #fff; }
 .login-top { font-size: 1.35rem; }
 .login-top small { font-size: .8rem; margin-top: 2px; }
+/* Browser autofill paints its own grey background and white text; keep the fields white with black text */
+.login-card .form-control:-webkit-autofill,
+.login-card .form-control:-webkit-autofill:hover,
+.login-card .form-control:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #fff inset !important;
+  -webkit-text-fill-color: var(--strong) !important;
+  caret-color: var(--strong);
+}
+.login-card .form-control:autofill {
+  -webkit-box-shadow: 0 0 0 1000px #fff inset !important;
+  box-shadow: 0 0 0 1000px #fff inset !important;
+  -webkit-text-fill-color: var(--strong) !important;
+  caret-color: var(--strong);
+  background-color: #fff !important;
+}
