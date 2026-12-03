@@ -1,20 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from '../AuthContext';
 
-function SunMark() {
-    return (
-        <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true">
-            <circle cx="19" cy="19" r="8" fill="#f28c28" />
-            <g stroke="#f28c28" strokeWidth="2.4" strokeLinecap="round">
-                <line x1="19" y1="3" x2="19" y2="8" /><line x1="19" y1="30" x2="19" y2="35" />
-                <line x1="3" y1="19" x2="8" y2="19" /><line x1="30" y1="19" x2="35" y2="19" />
-                <line x1="7.7" y1="7.7" x2="11.2" y2="11.2" /><line x1="26.8" y1="26.8" x2="30.3" y2="30.3" />
-                <line x1="30.3" y1="7.7" x2="26.8" y2="11.2" /><line x1="11.2" y1="26.8" x2="7.7" y2="30.3" />
-            </g>
-        </svg>
-    );
-}
-
 export default function Login() {
     const { login, notice } = useAuth();
     const [username, setUsername] = useState('');
@@ -39,14 +25,12 @@ export default function Login() {
     return (
         <div className="login-page" data-bs-theme="dark">
             <header className="login-top">
-                <SunMark />
                 <div>A-Solar Power Works<small>PROCUREMENT SYSTEM</small></div>
             </header>
 
             <main className="login-center">
-                <form className="login-card" onSubmit={submit} noValidate>
-                    <h1>Welcome back</h1>
-                    <p className="sub">Log in to continue.</p>
+                <form className="login-card" data-bs-theme="light" onSubmit={submit} noValidate>
+                    <h1 className="mb-4">Welcome back</h1>
 
                     {notice && <div className="alert alert-warning py-2">{notice}</div>}
                     {error && <div className="alert alert-danger py-2" role="alert">{error}</div>}
@@ -64,7 +48,7 @@ export default function Login() {
                         <button type="button" className="pw-toggle" onClick={() => setShow(!show)}>{show ? 'Hide' : 'Show'}</button>
                     </div>
 
-                    <button className="btn btn-accent btn-lg w-100" disabled={busy}>
+                    <button className="btn btn-brand btn-lg w-100" disabled={busy}>
                         {busy ? <span className="spinner-border spinner-border-sm" /> : 'Log in'}
                     </button>
                 </form>
