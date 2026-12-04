@@ -26,14 +26,18 @@ export default function Budgets() {
     const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
 
     function open(b = null) {
-        setErrors({}); setMessage(''); setFlash('');
+        setErrors({});
+        setMessage('');
+        setFlash('');
         setEditId(b ? b.id : null);
         setForm(b ? { branch_id: String(b.branch_id), category_id: String(b.category_id), period_start: b.period_start, period_end: b.period_end, amount: b.amount } : { ...blank });
     }
 
     async function save(e) {
         e.preventDefault();
-        setBusy(true); setErrors({}); setMessage('');
+        setBusy(true);
+        setErrors({});
+        setMessage('');
         try {
             if (editId) await api(`budgets/${editId}`, { method: 'PUT', body: form });
             else await api('budgets', { method: 'POST', body: form });

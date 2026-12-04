@@ -5,10 +5,12 @@ import { useAuth } from '../AuthContext';
 import StatusBadge from '../components/StatusBadge';
 import { kes } from '../format';
 
-const greeting = () => {
-    const h = new Date().getHours();
-    return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
-};
+function greeting() {
+    const hour = new Date().getHours();
+    if (hour < 12) return 'Good morning';
+    if (hour < 17) return 'Good afternoon';
+    return 'Good evening';
+}
 
 // 1250000 -> "1.3M", 84000 -> "84K"
 const short = (n) => {
@@ -18,13 +20,15 @@ const short = (n) => {
     return String(Math.round(v));
 };
 
-// A round top value for the axis: 412000 -> 500000
-const niceMax = (v) => {
-    if (v <= 0) return 100000;
-    const p = Math.pow(10, Math.floor(Math.log10(v)));
-    const n = v / p;
-    return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p;
-};
+// A round top value for the chart axis, e.g. 412000 -> 500000 and 933000 -> 1000000
+function niceMax(value) {
+    if (value <= 0) return 100000;
+    const steps = [100000, 250000, 500000, 750000, 1000000, 2500000, 5000000, 10000000, 25000000, 50000000, 100000000];
+    for (const step of steps) {
+        if (value <= step) return step;
+    }
+    return Math.ceil(value / 100000000) * 100000000;
+}
 
 function SpendChart({ months }) {
     const top = niceMax(Math.max(...months.map(m => m.total)));

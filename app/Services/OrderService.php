@@ -143,7 +143,7 @@ class OrderService
                 $remaining = (float) $line->quantity - (float) ($done[$lineId] ?? 0);
                 if ($qty > $remaining + 0.0001) {
                     throw ValidationException::withMessages(['lines' =>
-                        "{$line->item->name}: only " . rtrim(rtrim(number_format($remaining, 2, '.', ''), '0'), '.') . ' still expected, not more.']);
+                        "{$line->item->name}: only " . (float) round($remaining, 2) . ' still expected, not more.']);
                 }
                 $rows[] = ['po_line_id' => $lineId, 'qty_received' => $qty, 'item_condition' => $row['item_condition']];
             }
@@ -165,11 +165,19 @@ class OrderService
                 $receipt->lines()->create($r);
             }
 
-            $complete = $po->lines->every(function ($l) use ($done, $rows) {
-                $got = (float) ($done[$l->id] ?? 0) + collect($rows)->where('po_line_id', $l->id)->sum('qty_received');
-
-                return $got + 0.0001 >= (float) $l->quantity;
-            });
+            // The order is complete when every line has received its full quantity (earlier deliveries plus this one)
+            $complete = true;
+            foreach ($po->lines as $l) {
+                $got = (float) ($done[$l->id] ?? 0);
+                foreach ($rows as $row) {
+                    if ($row['po_line_id'] == $l->id) {
+                        $got += $row['qty_received'];
+                    }
+                }
+                if ($got + 0.0001 < (float) $l->quantity) {
+                    $complete = false;
+                }
+            }
 
             $po->update(['status' => $complete ? 'received' : 'partly_received']);
             $req = $po->purchaseRequest;

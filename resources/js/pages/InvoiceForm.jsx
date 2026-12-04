@@ -20,7 +20,9 @@ export default function InvoiceForm() {
     const err = (k) => errors[k]?.[0];
 
     function choose(v) {
-        setPoId(v); setErrors({}); setMessage('');
+        setPoId(v);
+        setErrors({});
+        setMessage('');
         const o = orders.find(x => String(x.id) === v);
         const r = {};
         o?.lines.forEach(l => { r[l.po_line_id] = { qty: l.to_invoice, price: l.unit_price }; });
@@ -31,7 +33,9 @@ export default function InvoiceForm() {
 
     async function submit(e) {
         e.preventDefault();
-        setBusy(true); setErrors({}); setMessage('');
+        setBusy(true);
+        setErrors({});
+        setMessage('');
         const body = {
             purchase_order_id: poId || null,
             invoice_no: no,

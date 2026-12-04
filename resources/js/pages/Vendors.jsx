@@ -24,14 +24,18 @@ export default function Vendors() {
     const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
 
     function open(v = null) {
-        setErrors({}); setMessage(''); setFlash('');
+        setErrors({});
+        setMessage('');
+        setFlash('');
         setEditId(v ? v.id : null);
         setForm(v ? { name: v.name, contact_person: v.contact_person ?? '', phone: v.phone ?? '', email: v.email ?? '', tax_pin: v.tax_pin, status: v.status } : { ...blank });
     }
 
     async function save(e) {
         e.preventDefault();
-        setBusy(true); setErrors({}); setMessage('');
+        setBusy(true);
+        setErrors({});
+        setMessage('');
         try {
             if (editId) await api(`vendors/${editId}`, { method: 'PUT', body: form });
             else await api('vendors', { method: 'POST', body: form });

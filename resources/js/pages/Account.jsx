@@ -17,7 +17,10 @@ export default function Account() {
 
     async function submit(e) {
         e.preventDefault();
-        setBusy(true); setErrors({}); setMessage(''); setFlash('');
+        setBusy(true);
+        setErrors({});
+        setMessage('');
+        setFlash('');
         try {
             await api('me/password', { method: 'POST', body: f });
             setF({ ...blank });

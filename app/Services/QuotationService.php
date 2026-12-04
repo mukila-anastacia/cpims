@@ -194,25 +194,46 @@ class QuotationService
             throw ValidationException::withMessages(['quotation' => 'This vendor is blocked and cannot be selected.']);
         }
 
-        $total = fn (Quotation $x) => $r->lines->sum(fn ($l) => (float) $l->quantity * (float) ($x->lines->firstWhere('request_line_id', $l->id)?->unit_price ?? 0));
-        $lowest = $r->quotations->map($total)->min();
-        $mine = $total($q);
+        // Find the lowest quotation total and the total of the one being chosen
+        $lowest = null;
+        foreach ($r->quotations as $other) {
+            $otherTotal = $this->quoteTotal($r, $other);
+            if ($lowest === null || $otherTotal < $lowest) {
+                $lowest = $otherTotal;
+            }
+        }
+        $mine = $this->quoteTotal($r, $q);
+        $isLowest = $mine <= $lowest + 0.004; // small margin for rounding
         $reason = trim((string) $reason);
 
-        if ($mine > $lowest + 0.004 && $reason === '') {
+        if (! $isLowest && $reason === '') {
             throw ValidationException::withMessages(['reason' => 'Explain why the lowest quotation was not chosen.']);
         }
+        $savedReason = $isLowest ? null : $reason;
 
-        return DB::transaction(function () use ($r, $q, $mine, $lowest, $reason) {
+        return DB::transaction(function () use ($r, $q, $mine, $lowest, $savedReason) {
             Quotation::where('purchase_request_id', $r->id)->update(['is_selected' => false, 'reason_not_lowest' => null]);
-            $q->update(['is_selected' => true, 'reason_not_lowest' => $mine > $lowest + 0.004 ? $reason : null]);
+            $q->update(['is_selected' => true, 'reason_not_lowest' => $savedReason]);
 
             AuditService::log('QUOTATION_SELECTED', 'quotation', $q->id, null, [
                 'request' => $r->request_no, 'vendor' => $q->vendor->name, 'total' => round($mine, 2),
-                'lowest_total' => round($lowest, 2), 'reason' => $mine > $lowest + 0.004 ? $reason : null,
+                'lowest_total' => round($lowest, 2), 'reason' => $savedReason,
             ]);
 
             return $q->fresh();
         });
+    }
+
+    /** Quotation total: quantity on each request line times the price the vendor quoted for it. */
+    private function quoteTotal(PurchaseRequest $r, Quotation $q): float
+    {
+        $total = 0;
+        foreach ($r->lines as $line) {
+            $quoteLine = $q->lines->firstWhere('request_line_id', $line->id);
+            $price = $quoteLine ? (float) $quoteLine->unit_price : 0;
+            $total += (float) $line->quantity * $price;
+        }
+
+        return $total;
     }
 }

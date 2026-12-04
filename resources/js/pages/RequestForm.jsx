@@ -109,7 +109,8 @@ export default function RequestForm() {
     }
 
     async function saveDraft() {
-        setMessage(''); setErrors({});
+        setMessage('');
+        setErrors({});
         const e = check(false);
         if (Object.keys(e).length) { reject(e); return; }
         setBusy(true);
@@ -120,7 +121,8 @@ export default function RequestForm() {
     }
 
     async function submit() {
-        setMessage(''); setErrors({});
+        setMessage('');
+        setErrors({});
         const e = check(true);
         if (Object.keys(e).length) { reject(e); return; }
         setBusy(true);

@@ -49,7 +49,10 @@ export default function Settings() {
 
     async function saveApproval(e) {
         e.preventDefault();
-        setBusy('approval'); setErrA({}); setMsgA(''); setFlash('');
+        setBusy('approval');
+        setErrA({});
+        setMsgA('');
+        setFlash('');
         try {
             const d = await api('approval-rules', {
                 method: 'PUT',
@@ -71,7 +74,10 @@ export default function Settings() {
 
     async function saveRules(e) {
         e.preventDefault();
-        setBusy('rules'); setErrB({}); setMsgB(''); setFlash('');
+        setBusy('rules');
+        setErrB({});
+        setMsgB('');
+        setFlash('');
         try {
             apply(await api('settings', { method: 'PUT', body: values }));
             setFlash('Business rules saved.');

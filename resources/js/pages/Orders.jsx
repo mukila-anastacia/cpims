@@ -14,7 +14,8 @@ export default function Orders() {
     const [error, setError] = useState('');
 
     useEffect(() => {
-        setRows(null); setError('');
+        setRows(null);
+        setError('');
         api('orders' + (status ? `?status=${status}` : '')).then(d => setRows(d.data)).catch(e => setError(e.message));
     }, [status]);
 

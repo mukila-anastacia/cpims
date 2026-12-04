@@ -161,7 +161,8 @@ class RequestService
             if ($exception && ! in_array($financeId, $steps, true)) {
                 $steps[] = $financeId;
             }
-                        // A resubmitted request starts a new approval round; earlier decisions stay as history
+
+            // A resubmitted request starts a new approval round; earlier decisions stay as history
             Approval::where('purchase_request_id', $request->id)->where('decision', 'pending')->delete();
 
             $approvals = [];

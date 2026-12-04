@@ -35,7 +35,9 @@ export default function OrderDetail() {
 
     async function receive(e) {
         e.preventDefault();
-        setBusy(true); setErrs({}); setMsg('');
+        setBusy(true);
+        setErrs({});
+        setMsg('');
         const body = {
             delivery_note_no: note || null,
             override_reason: why || null,
@@ -43,7 +45,9 @@ export default function OrderDetail() {
         };
         try {
             const d = await api(`orders/${id}/receipts`, { method: 'POST', body });
-            apply(d.data); setNote(''); setWhy('');
+            apply(d.data);
+            setNote('');
+            setWhy('');
             setFlash('Delivery recorded.');
             window.scrollTo(0, 0);
         } catch (e2) {

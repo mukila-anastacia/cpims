@@ -22,11 +22,12 @@ export async function api(path, { method = 'GET', body, quiet = false } = {}) {
     if (res.status === 419) { window.location.reload(); }
     if (res.status === 401 && !quiet) { window.dispatchEvent(new Event('session-expired')); }
     if (!res.ok) {
-        const fallback = res.status === 429
-            ? 'Too many attempts. Please wait a moment and try again.'
-            : res.status >= 500
-                ? 'The server had a problem. Try again, and tell the administrator if it keeps happening.'
-                : 'Something went wrong. Please try again.';
+        let fallback = 'Something went wrong. Please try again.';
+        if (res.status === 429) {
+            fallback = 'Too many attempts. Please wait a moment and try again.';
+        } else if (res.status >= 500) {
+            fallback = 'The server had a problem. Try again, and tell the administrator if it keeps happening.';
+        }
         const err = new Error(data.message || fallback);
         err.status = res.status;
         err.data = data;

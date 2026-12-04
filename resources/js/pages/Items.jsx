@@ -28,14 +28,18 @@ export default function Items() {
     const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
 
     function open(i = null) {
-        setErrors({}); setMessage(''); setFlash('');
+        setErrors({});
+        setMessage('');
+        setFlash('');
         setEditId(i ? i.id : null);
         setForm(i ? { name: i.name, category_id: String(i.category_id), unit: i.unit, description: i.description ?? '', is_active: i.is_active } : { ...blank });
     }
 
     async function save(e) {
         e.preventDefault();
-        setBusy(true); setErrors({}); setMessage('');
+        setBusy(true);
+        setErrors({});
+        setMessage('');
         try {
             if (editId) await api(`items/${editId}`, { method: 'PUT', body: form });
             else await api('items', { method: 'POST', body: form });

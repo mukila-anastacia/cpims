@@ -140,7 +140,7 @@ class RequestController extends Controller
             'id' => $r->id,
             'request_no' => $r->request_no,
             'status' => $r->status,
-                           'current_level' => (int) $r->current_level,
+            'current_level' => (int) $r->current_level,
             'category' => $r->category->name,
             'category_id' => $r->category_id,
             'branch' => $r->branch->name,
@@ -177,8 +177,17 @@ class RequestController extends Controller
                 'comment' => $a->comment,
                 'decided_at' => $a->decided_at?->toIso8601String(),
             ])->values();
-                           $out['can_decide'] = $r->status === 'in_approval' && ! $own
-                   && $r->approvals->contains(fn ($a) => $a->approver_id === $user->id && $a->decision === 'pending' && $a->level === (int) $r->current_level);
+
+            // The user can decide if the request is waiting at their level and it is not their own request
+            $canDecide = false;
+            if ($r->status === 'in_approval' && ! $own) {
+                foreach ($r->approvals as $a) {
+                    if ($a->approver_id === $user->id && $a->decision === 'pending' && $a->level === (int) $r->current_level) {
+                        $canDecide = true;
+                    }
+                }
+            }
+            $out['can_decide'] = $canDecide;
         }
 
         return $out;

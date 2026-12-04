@@ -1,26 +1,27 @@
-const L = (label, to) => ({ label, to });
-const S = (label, items) => ({ label, items });
+// A menu link and a menu section (a heading with its links)
+const link = (label, to) => ({ label, to });
+const section = (label, items) => ({ label, items });
 
-const DASHBOARD = L('Dashboard', '/');
-const APPROVALS = L('Approvals', '/approvals');
-const REQUESTS = L('Purchase requests', '/requests');
-const QUOTES = L('Quotations', '/quotations');
-const ORDERS = L('Purchase orders', '/orders');
-const INVOICES = L('Invoices', '/invoices');
-const VENDORS = L('Vendors', '/vendors');
-const ITEMS = L('Items', '/items');
-const BUDGETS = L('Budgets', '/budgets');
-const REPORTS = L('Reports', '/reports');
-const AUDIT = L('Audit log', '/audit-log');
-const SETTINGS = L('Settings', '/settings');
+const DASHBOARD = link('Dashboard', '/');
+const APPROVALS = link('Approvals', '/approvals');
+const REQUESTS = link('Purchase requests', '/requests');
+const QUOTES = link('Quotations', '/quotations');
+const ORDERS = link('Purchase orders', '/orders');
+const INVOICES = link('Invoices', '/invoices');
+const VENDORS = link('Vendors', '/vendors');
+const ITEMS = link('Items', '/items');
+const BUDGETS = link('Budgets', '/budgets');
+const REPORTS = link('Reports', '/reports');
+const AUDIT = link('Audit log', '/audit-log');
+const SETTINGS = link('Settings', '/settings');
 
 export const MENUS = {
-    'Requester': [S('Workspace', [DASHBOARD, L('New request', '/requests/new'), REQUESTS, L('Deliveries', '/orders')])],
-    'Branch Manager': [S('Workspace', [DASHBOARD, APPROVALS, REQUESTS, ORDERS]), S('Management', [REPORTS])],
-    'Procurement Administrator': [S('Workspace', [DASHBOARD, APPROVALS, REQUESTS, QUOTES, ORDERS, INVOICES]), S('Catalogue', [VENDORS, ITEMS]), S('Management', [REPORTS])],
-    'Finance Officer': [S('Workspace', [DASHBOARD, APPROVALS, REQUESTS, QUOTES, ORDERS, INVOICES]), S('Management', [BUDGETS, VENDORS, REPORTS])],
-    'Head Office Manager': [S('Workspace', [DASHBOARD, APPROVALS, REQUESTS, QUOTES, ORDERS, INVOICES]), S('Management', [BUDGETS, VENDORS, REPORTS, SETTINGS, AUDIT])],
-    'System Administrator': [S('Workspace', [DASHBOARD]), S('Administration', [L('Team', '/users'), SETTINGS, AUDIT])],
+    'Requester': [section('Workspace', [DASHBOARD, link('New request', '/requests/new'), REQUESTS, link('Deliveries', '/orders')])],
+    'Branch Manager': [section('Workspace', [DASHBOARD, APPROVALS, REQUESTS, ORDERS]), section('Management', [REPORTS])],
+    'Procurement Administrator': [section('Workspace', [DASHBOARD, APPROVALS, REQUESTS, QUOTES, ORDERS, INVOICES]), section('Catalogue', [VENDORS, ITEMS]), section('Management', [REPORTS])],
+    'Finance Officer': [section('Workspace', [DASHBOARD, APPROVALS, REQUESTS, QUOTES, ORDERS, INVOICES]), section('Management', [BUDGETS, VENDORS, REPORTS])],
+    'Head Office Manager': [section('Workspace', [DASHBOARD, APPROVALS, REQUESTS, QUOTES, ORDERS, INVOICES]), section('Management', [BUDGETS, VENDORS, REPORTS, SETTINGS, AUDIT])],
+    'System Administrator': [section('Workspace', [DASHBOARD]), section('Administration', [link('Team', '/users'), SETTINGS, AUDIT])],
 };
 
 export const TASKS = {

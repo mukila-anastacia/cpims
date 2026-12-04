@@ -37,14 +37,18 @@ export default function Users() {
     }
 
     function open(u = null) {
-        setErrors({}); setMessage(''); setFlash('');
+        setErrors({});
+        setMessage('');
+        setFlash('');
         setEditing(u);
         setForm(u ? { full_name: u.full_name, username: u.username, email: u.email, role_id: String(u.role_id), branch_id: String(u.branch_id), password: '', status: u.status } : { ...blank });
     }
 
     async function save(e) {
         e.preventDefault();
-        setBusy(true); setErrors({}); setMessage('');
+        setBusy(true);
+        setErrors({});
+        setMessage('');
         try {
             if (editing) {
                 await api(`users/${editing.id}`, { method: 'PUT', body: { full_name: form.full_name, email: form.email, role_id: form.role_id, branch_id: form.branch_id, status: form.status, password: form.password || null } });

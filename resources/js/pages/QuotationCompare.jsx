@@ -36,7 +36,10 @@ export default function QuotationCompare() {
     const err = (k) => errors[k]?.[0];
 
     function openForm(q = null) {
-        setErrors({}); setFormMsg(''); setFlash(''); setChoose(null);
+        setErrors({});
+        setFormMsg('');
+        setFlash('');
+        setChoose(null);
         const prices = {};
         lines.forEach(l => { prices[l.id] = q ? (q.prices[l.id] ?? '') : ''; });
         setForm({ id: q?.id ?? null, vendor_id: q ? String(q.vendor_id) : '', delivery_days: q?.delivery_days ?? '', valid_until: q?.valid_until ?? '', prices });
@@ -46,7 +49,9 @@ export default function QuotationCompare() {
 
     async function saveQuote(e) {
         e.preventDefault();
-        setBusy(true); setErrors({}); setFormMsg('');
+        setBusy(true);
+        setErrors({});
+        setFormMsg('');
         const body = {
             vendor_id: form.vendor_id,
             delivery_days: form.delivery_days === '' ? null : form.delivery_days,
@@ -57,7 +62,9 @@ export default function QuotationCompare() {
             const d = form.id
                 ? await api(`requests/${id}/quotations/${form.id}`, { method: 'PUT', body })
                 : await api(`requests/${id}/quotations`, { method: 'POST', body });
-            setData(d); setForm(null); setFlash(form.id ? 'Quotation updated.' : 'Quotation added.');
+            setData(d);
+            setForm(null);
+            setFlash(form.id ? 'Quotation updated.' : 'Quotation added.');
         } catch (e2) {
             setErrors(e2.errors || {});
             setFormMsg(Object.keys(e2.errors || {}).length ? 'Please correct the fields marked below.' : e2.message);
@@ -66,14 +73,21 @@ export default function QuotationCompare() {
 
     async function remove(q) {
         if (!window.confirm(`Remove the quotation from ${q.vendor}?`)) return;
-        try { setData(await api(`requests/${id}/quotations/${q.id}`, { method: 'DELETE' })); setFlash('Quotation removed.'); }
-        catch (e2) { setFlash(''); setError(e2.message); }
+        try {
+            const d = await api(`requests/${id}/quotations/${q.id}`, { method: 'DELETE' });
+            setData(d);
+            setFlash('Quotation removed.');
+        } catch (e2) {
+            setFlash('');
+            setError(e2.message);
+        }
     }
 
     async function issueOrder() {
         const vendor = quotations.find(q => q.is_selected)?.vendor;
         if (!window.confirm(`Issue the purchase order to ${vendor}?`)) return;
-        setBusy(true); setOrderMsg('');
+        setBusy(true);
+        setOrderMsg('');
         try {
             const d = await api(`requests/${id}/order`, { method: 'POST' });
             navigate(`/orders/${d.data.id}`, { state: { flash: `Purchase order ${d.data.po_no} issued.` } });
@@ -81,13 +95,21 @@ export default function QuotationCompare() {
         finally { setBusy(false); }
     }
 
-    function startChoose(q) { setForm(null); setFlash(''); setChooseMsg(''); setReason(''); setChoose(q); }
+    function startChoose(q) {
+        setForm(null);
+        setFlash('');
+        setChooseMsg('');
+        setReason('');
+        setChoose(q);
+    }
 
     async function confirmChoose() {
-        setBusy(true); setChooseMsg('');
+        setBusy(true);
+        setChooseMsg('');
         try {
             setData(await api(`requests/${id}/quotations/${choose.id}/select`, { method: 'POST', body: { reason } }));
-            setFlash(`${choose.vendor} selected.`); setChoose(null);
+            setFlash(`${choose.vendor} selected.`);
+            setChoose(null);
         } catch (e2) { setChooseMsg(e2.errors?.reason?.[0] || e2.errors?.quotation?.[0] || e2.message); }
         finally { setBusy(false); }
     }

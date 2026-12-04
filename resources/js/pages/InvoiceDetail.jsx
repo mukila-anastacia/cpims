@@ -20,10 +20,13 @@ export default function InvoiceDetail() {
 
     async function resolve(e) {
         e.preventDefault();
-        setBusy(true); setFormError('');
+        setBusy(true);
+        setFormError('');
         try {
             const d = await api(`invoices/${id}/resolve`, { method: 'POST', body: { comment } });
-            setInv(d.data); setComment(''); setFlash('Exception resolved.');
+            setInv(d.data);
+            setComment('');
+            setFlash('Exception resolved.');
         } catch (e2) { setFormError(e2.errors?.comment?.[0] || e2.message); }
         finally { setBusy(false); }
     }

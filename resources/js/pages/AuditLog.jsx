@@ -16,7 +16,8 @@ export default function AuditLog() {
 
     useEffect(() => { setPage(1); }, [action, userId, from, to]);
     useEffect(() => {
-        setError(''); setOpen(null);
+        setError('');
+        setOpen(null);
         api(`audit-logs?page=${page}&action=${action}&user_id=${userId}&from=${from}&to=${to}`).then(setResp).catch(e => setError(e.message));
     }, [page, action, userId, from, to]);
 
