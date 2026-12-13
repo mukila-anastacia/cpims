@@ -204,7 +204,7 @@ html .btn.btn-accent, html .btn.btn-accent:hover, html .btn.btn-accent:active, h
   --blue: #0e1726;
   --link: #0e1726;
   --blue-soft: #eceff4;
-  --number: #0e1726;
+  --number: #1d5fb8;
   --orange: #f28c28;
   --orange-text: #b45309;
   --bs-link-color: #0e1726; --bs-link-color-rgb: 14, 23, 38;
@@ -251,7 +251,7 @@ a.user-block:focus-visible { outline: 2px solid var(--strong); outline-offset: 2
 @media (max-width: 860px) { .rule-row { grid-template-columns: 1fr; } }
 /* ===== Colour pass: white background, one navy and orange ===== */
 :root {
-  --navy: #7b4ef5;
+  --navy: #2b4170;
   --brand-orange: #f28c28;
   --grid: #e6e9ef;
 }
@@ -264,7 +264,7 @@ a.user-block:focus-visible { outline: 2px solid var(--strong); outline-offset: 2
 /* Buttons */
 html .btn.btn-navy, html .btn.btn-navy:hover, html .btn.btn-navy:active, html .btn.btn-navy:focus { background-color: var(--navy) !important; border-color: var(--navy) !important; color: #fff !important; }
 
-/* Stat cards: all purple, labels and numbers in white */
+/* Stat cards: all navy, labels and numbers in white */
 .stat-card.fill, .stat-card.fill:hover, .stat-card.fill:focus { background: var(--navy); border-color: var(--navy); }
 .stat-card.fill .label { color: #fff; text-transform: none; letter-spacing: 0; font-size: .9rem; font-weight: 500; }
 .stat-card.fill .stat-value { color: #fff; }
@@ -300,7 +300,7 @@ html .btn.btn-navy, html .btn.btn-navy:hover, html .btn.btn-navy:active, html .b
 .attention-item:focus-visible { outline: 2px solid var(--navy); outline-offset: -2px; }
 .attention-title { font-weight: 600; color: var(--strong); }
 .attention-detail { font-size: .85rem; color: var(--muted); }
-.attention-tag { flex-shrink: 0; font-size: .85rem; font-weight: 700; color: var(--strong); text-decoration: underline; text-underline-offset: 3px; }
+.attention-tag { flex-shrink: 0; font-size: .85rem; font-weight: 700; color: var(--navy); text-decoration: underline; text-underline-offset: 3px; }
 .min-w-0 { min-width: 0; }
 
 @media (max-width: 860px) {
